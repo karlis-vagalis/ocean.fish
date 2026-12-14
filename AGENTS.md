@@ -18,7 +18,7 @@ This repository is a Fish shell plugin intended to be installed and managed with
   - `remove-file NAME FILE...` removes files.
   - `list` and `remove NAME` list/delete profiles.
   - `run NAME COMMAND [ARG...]` runs a command with the profile's decrypted environment.
-- `secrets PROFILE [COMMAND [ARG...]]` runs the executable named by the profile by default, or an explicitly supplied command.
+- `secrets PROFILE [ARG...]` runs the Fish function, alias, or executable named by the profile. Arguments after the profile go straight to that command. Use `sops_profile run PROFILE COMMAND [ARG...]` to choose a different executable.
 - `s` is a short alias for `secrets`.
 
 SOPS decryption must happen in the process tree that launches the target application so its environment is inherited by child processes. Do not write decrypted secrets or age keys to plaintext or temporary files.

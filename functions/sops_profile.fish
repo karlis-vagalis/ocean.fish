@@ -133,13 +133,18 @@ function sops_profile --description "Manage named groups of SOPS-encrypted envir
                 or return 1
             end
 
-            # exec-env accepts a single command string. Escape each nested layer.
-            set -l cmd (string join ' ' -- (string escape -- $argv[3..-1]))
+            # Each exec-env parses a POSIX shell command, not Fish syntax.
+            set -l cmd $argv[3..-1]
             for index in (seq (count $files) -1 1)
-                set -l file $files[$index]
-                set cmd "sops exec-env "(string escape -- "$file")" "(string escape -- "$cmd")
+                set -l quoted
+                for arg in $cmd
+                    # The trailing dot keeps string collect from trimming argument newlines.
+                    set -l escaped (string replace -a -- "'" "'\"'\"'" "$arg." | string collect)
+                    set -a quoted "'"(string replace -r -- '\.$' "'" "$escaped" | string collect)
+                end
+                set cmd (command -s sops) exec-env -- "$files[$index]" (string join ' ' -- $quoted | string collect)
             end
-            eval $cmd
+            $cmd
 
         case '*'
             echo "Unknown action: $action" >&2
